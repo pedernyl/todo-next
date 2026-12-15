@@ -35,6 +35,9 @@ export const TODO_LIST_IDS = {
     DRAG_TODO: {
         testId: "dragTodo",
     },
+    CATEGORY: {
+        testId: "todoCategory",
+    },
     TOGGLE_ADD_TODO_FORM: {
         testId: "toggleAddTodoForm",
     },

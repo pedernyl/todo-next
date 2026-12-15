@@ -6,7 +6,7 @@ import AddTodo from "./AddTodo";
 import { API_PATHS } from "../constants/api/apiPaths";
 import { GLOBAL } from "../constants/global/global";
 import { TODO_LIST_IDS, TODO_LIST_TEXT } from "../constants/todo/TodoList";
-import { useCategoriesActions } from "../context/CategoriesContext";
+import { useCategoriesActions, useCategoriesData } from "../context/CategoriesContext";
 import {
   rectIntersection,
   DndContext,
@@ -91,6 +91,14 @@ function normalizeTodoId(id: string | number | null | undefined): string {
 function normalizeNullableId(id: string | number | null | undefined): string | null {
   const normalized = normalizeTodoId(id);
   return normalized.length > 0 ? normalized : null;
+}
+
+export function getTodoCategoryTitle(todo: Todo, categories: Category[]): string | null {
+  const categoryId = normalizeNullableId(todo.category_id);
+  if (!categoryId) return null;
+
+  const category = categories.find((item) => normalizeTodoId(item.id) === categoryId);
+  return category?.title ?? null;
 }
 
 function resolveSameScopeTargetId(
@@ -430,6 +438,7 @@ function SortableTodoItem({
   activeTodoId,
   overTodoId,
 }: SortableTodoItemProps) {
+  const categories = useCategoriesData();
   const {
     attributes,
     listeners,
@@ -446,6 +455,7 @@ function SortableTodoItem({
 
   const todoId = normalizeTodoId(todo.id);
   const isDropTarget = overTodoId === todoId && activeTodoId !== todoId;
+  const categoryTitle = getTodoCategoryTitle(todo, categories);
 
   return (
     <li
@@ -483,6 +493,14 @@ function SortableTodoItem({
           >
             {todo.title}
           </span>
+          {categoryTitle && (
+            <span
+              className="text-blue-600 text-sm"
+              data-testid={`${TODO_LIST_IDS.CATEGORY.testId}-${todoId}`}
+            >
+              {categoryTitle}
+            </span>
+          )}
         </div>
         <div className="flex gap-2">
           <button
