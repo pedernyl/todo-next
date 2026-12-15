@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { resolveDropPosition } from "../components/TodoList";
+import { getTodoCategoryTitle, resolveDropPosition } from "../components/TodoList";
+import type { Category, Todo } from "../../types";
 
 describe("resolveDropPosition", () => {
   it("returns after when active midpoint is below target midpoint", () => {
@@ -28,5 +29,38 @@ describe("resolveDropPosition", () => {
 
     expect(afterResult).toBe("after");
     expect(beforeResult).toBe("before");
+  });
+});
+
+describe("getTodoCategoryTitle", () => {
+  const todo = {
+    id: "1",
+    title: "Test todo",
+    description: "",
+    completed: false,
+    owner_id: 1,
+    category_id: "category-1",
+  } satisfies Todo;
+
+  const categories = [
+    {
+      id: "category-1",
+      title: "Work",
+      owner_id: 1,
+      has_active_todos: true,
+      completed: false,
+    },
+  ] satisfies Category[];
+
+  it("returns the matching category title", () => {
+    expect(getTodoCategoryTitle(todo, categories)).toBe("Work");
+  });
+
+  it("returns null when the todo has no category", () => {
+    expect(getTodoCategoryTitle({ ...todo, category_id: null }, categories)).toBeNull();
+  });
+
+  it("returns null when the category is not available", () => {
+    expect(getTodoCategoryTitle({ ...todo, category_id: "missing" }, categories)).toBeNull();
   });
 });
