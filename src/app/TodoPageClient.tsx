@@ -240,6 +240,7 @@ export default function TodoPageClient({
         selectedCategory={selectedCategory} 
         showCompleted={showCompleted} 
         handleToggleShowCompleted={handleToggleShowCompleted}
+        onCategorySelect={setSelectedCategory}
       />
       <div ref={sentinelRef} className="py-4 text-center text-sm text-gray-600">
         {isRefreshing ? GLOBAL.UI_TEXT.TODOS.LOADING_STATE : isLoadingMore ? GLOBAL.UI_TEXT.TODOS.LOADING_MORE : !hasMore ? GLOBAL.UI_TEXT.TODOS.ALL_LOADED : ""}

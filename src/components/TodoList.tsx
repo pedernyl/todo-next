@@ -33,6 +33,7 @@ interface TodoListProps {
   selectedCategory?: Category | string | null;
   showCompleted: boolean;
   handleToggleShowCompleted: () => void;
+  onCategorySelect: (category: Category) => void;
 }
 
 interface TodoTreeNode extends Todo {
@@ -75,6 +76,7 @@ type SortableTodoItemProps = {
   userId: userId;
   activeTodoId: string | null;
   overTodoId: string | null;
+  onCategorySelect: (category: Category) => void;
 };
 
 function getNormalizedSortIndex(todo: Todo): number | null {
@@ -437,6 +439,7 @@ function SortableTodoItem({
   userId,
   activeTodoId,
   overTodoId,
+  onCategorySelect,
 }: SortableTodoItemProps) {
   const categories = useCategoriesData();
   const {
@@ -455,7 +458,8 @@ function SortableTodoItem({
 
   const todoId = normalizeTodoId(todo.id);
   const isDropTarget = overTodoId === todoId && activeTodoId !== todoId;
-  const categoryTitle = getTodoCategoryTitle(todo, categories);
+  const categoryId = normalizeNullableId(todo.category_id);
+  const category = categories.find((item) => normalizeTodoId(item.id) === categoryId);
 
   return (
     <li
@@ -493,13 +497,15 @@ function SortableTodoItem({
           >
             {todo.title}
           </span>
-          {categoryTitle && (
-            <span
-              className="text-blue-600 text-sm"
+          {category && (
+            <button
+              type="button"
+              onClick={() => onCategorySelect(category)}
+              className="text-blue-600 hover:underline text-sm"
               data-testid={`${TODO_LIST_IDS.CATEGORY.testId}-${todoId}`}
             >
-              {categoryTitle}
-            </span>
+              {category.title}
+            </button>
           )}
         </div>
         <div className="flex gap-2">
@@ -585,6 +591,7 @@ function SortableTodoItem({
             userId,
             activeTodoId,
             overTodoId,
+            onCategorySelect,
           })}
         </ul>
       )}
@@ -615,7 +622,7 @@ function getIndentClass(level: number): string {
 export default function TodoList(
   { 
     initialTodos, selectedCategory, 
-    showCompleted, handleToggleShowCompleted 
+    showCompleted, handleToggleShowCompleted, onCategorySelect
   
   }: TodoListProps) {
   const { data: session } = useSession();
@@ -932,6 +939,7 @@ export default function TodoList(
             userId,
             activeTodoId,
             overTodoId,
+            onCategorySelect,
           })}
         </ul>
         <DragOverlay>
