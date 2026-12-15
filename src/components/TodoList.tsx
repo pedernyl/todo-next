@@ -86,12 +86,12 @@ function getNormalizedSortIndex(todo: Todo): number | null {
   return todo.sort_index;
 }
 
-function normalizeTodoId(id: string | number | null | undefined): string {
+function normalizeId(id: string | number | null | undefined): string {
   return id == null ? "" : String(id);
 }
 
 function normalizeNullableId(id: string | number | null | undefined): string | null {
-  const normalized = normalizeTodoId(id);
+  const normalized = normalizeId(id);
   return normalized.length > 0 ? normalized : null;
 }
 
@@ -99,7 +99,7 @@ export function getTodoCategoryTitle(todo: Todo, categories: Category[]): string
   const categoryId = normalizeNullableId(todo.category_id);
   if (!categoryId) return null;
 
-  const category = categories.find((item) => normalizeTodoId(item.id) === categoryId);
+  const category = categories.find((item) => normalizeId(item.id) === categoryId);
   return category?.title ?? null;
 }
 
@@ -108,8 +108,8 @@ function resolveSameScopeTargetId(
   movedId: string,
   rawTargetId: string | null
 ): string | null {
-  const normalizedMovedId = normalizeTodoId(movedId);
-  const normalizedTargetId = normalizeTodoId(rawTargetId);
+  const normalizedMovedId = normalizeId(movedId);
+  const normalizedTargetId = normalizeId(rawTargetId);
 
   if (!normalizedMovedId || !normalizedTargetId || normalizedMovedId === normalizedTargetId) {
     return null;
@@ -138,7 +138,7 @@ function resolveSameScopeTargetId(
     return null;
   }
 
-  const resolvedId = normalizeTodoId(candidate.id);
+  const resolvedId = normalizeId(candidate.id);
   return resolvedId && resolvedId !== normalizedMovedId ? resolvedId : null;
 }
 
@@ -242,8 +242,8 @@ function computeSiblingReorder(
 
   // Flatten tree to get all todos (not just the flat array which may be incomplete)
   const allTodosFromTree = flattenTodoTree(tree);
-  const movedTodo = allTodosFromTree.find((todo) => normalizeTodoId(todo.id) === movedId);
-  const targetTodo = allTodosFromTree.find((todo) => normalizeTodoId(todo.id) === targetId);
+  const movedTodo = allTodosFromTree.find((todo) => normalizeId(todo.id) === movedId);
+  const targetTodo = allTodosFromTree.find((todo) => normalizeId(todo.id) === targetId);
 
   if (!movedTodo || !targetTodo) {
     console.error("Todos not found", {
@@ -256,15 +256,15 @@ function computeSiblingReorder(
     return null;
   }
 
-  const movedParent = normalizeTodoId(movedTodo.parent_todo) || null;
-  const targetParent = normalizeTodoId(targetTodo.parent_todo) || null;
+  const movedParent = normalizeId(movedTodo.parent_todo) || null;
+  const targetParent = normalizeId(targetTodo.parent_todo) || null;
   const currentMovedTodo = movedTodo;
   if (movedParent !== targetParent) return null;
   if (Boolean(movedTodo.completed) !== Boolean(targetTodo.completed)) return null;
 
   const siblings = allTodosFromTree
     .filter((todo) => {
-      if ((normalizeTodoId(todo.parent_todo) || null) !== movedParent) return false;
+      if ((normalizeId(todo.parent_todo) || null) !== movedParent) return false;
       if (typeof categoryId !== "undefined") {
         if (normalizeNullableId(todo.category_id) !== normalizeNullableId(categoryId)) return false;
       }
@@ -272,8 +272,8 @@ function computeSiblingReorder(
     })
     .sort(compareTodoOrder);
 
-  const fromIndex = siblings.findIndex((todo) => normalizeTodoId(todo.id) === movedId);
-  const targetIndex = siblings.findIndex((todo) => normalizeTodoId(todo.id) === targetId);
+  const fromIndex = siblings.findIndex((todo) => normalizeId(todo.id) === movedId);
+  const targetIndex = siblings.findIndex((todo) => normalizeId(todo.id) === targetId);
   if (fromIndex < 0 || targetIndex < 0) return null;
 
   let insertionIndex = targetIndex + (dropPosition === "after" ? 1 : 0);
@@ -285,7 +285,7 @@ function computeSiblingReorder(
   const reorderedSiblings = arrayMove(siblings, fromIndex, insertionIndex);
 
   const globalOrder = [...allTodosFromTree].sort(compareTodoOrder);
-  const movedSiblingIndex = reorderedSiblings.findIndex((todo) => normalizeTodoId(todo.id) === movedId);
+  const movedSiblingIndex = reorderedSiblings.findIndex((todo) => normalizeId(todo.id) === movedId);
   if (movedSiblingIndex < 0) return null;
 
   const aboveSibling = movedSiblingIndex > 0 ? reorderedSiblings[movedSiblingIndex - 1] : null;
@@ -307,8 +307,8 @@ function computeSiblingReorder(
     above: Todo | null,
     below: Todo | null
   ): number {
-    const aboveSortIndex = above ? sortIndexById.get(normalizeTodoId(above.id)) : undefined;
-    const belowSortIndex = below ? sortIndexById.get(normalizeTodoId(below.id)) : undefined;
+    const aboveSortIndex = above ? sortIndexById.get(normalizeId(above.id)) : undefined;
+    const belowSortIndex = below ? sortIndexById.get(normalizeId(below.id)) : undefined;
 
     if (!above && typeof belowSortIndex === "number") {
       return belowSortIndex + 1000;
@@ -327,15 +327,15 @@ function computeSiblingReorder(
   }
 
   const sortIndexById = new Map<string, number | null>(
-    globalOrder.map((todo) => [normalizeTodoId(todo.id), getNormalizedSortIndex(todo)])
+    globalOrder.map((todo) => [normalizeId(todo.id), getNormalizedSortIndex(todo)])
   );
 
   let nextSortIndex = getSortIndexForMove(sortIndexById, aboveSibling, belowSibling);
   const aboveNeighborSortIndex = aboveSibling
-    ? sortIndexById.get(normalizeTodoId(aboveSibling.id))
+    ? sortIndexById.get(normalizeId(aboveSibling.id))
     : undefined;
   const belowNeighborSortIndex = belowSibling
-    ? sortIndexById.get(normalizeTodoId(belowSibling.id))
+    ? sortIndexById.get(normalizeId(belowSibling.id))
     : undefined;
   const midpointCollision =
     (typeof aboveNeighborSortIndex === "number" && nextSortIndex === aboveNeighborSortIndex) ||
@@ -345,7 +345,7 @@ function computeSiblingReorder(
   if (midpointCollision) {
     reindexedMap = new Map(
       getReindexedGlobalOrder(globalOrder).map((todo) => [
-        normalizeTodoId(todo.id),
+        normalizeId(todo.id),
         getNormalizedSortIndex(todo),
       ])
     );
@@ -356,7 +356,7 @@ function computeSiblingReorder(
 
   if (midpointCollision) {
     todos.forEach((todo) => {
-      const todoId = normalizeTodoId(todo.id);
+      const todoId = normalizeId(todo.id);
       if (!todoId || todoId === movedId) {
         return;
       }
@@ -376,7 +376,7 @@ function computeSiblingReorder(
   const updates = Array.from(updatedSortIndexById, ([id, sort_index]) => ({ id, sort_index }));
 
   const nextTodos = todos.map((todo) => {
-    const todoId = normalizeTodoId(todo.id);
+    const todoId = normalizeId(todo.id);
     const updatedSortIndex = updatedSortIndexById.get(todoId);
 
     if (typeof updatedSortIndex === "number" && Number.isFinite(updatedSortIndex)) {
@@ -456,10 +456,10 @@ function SortableTodoItem({
     transition,
   };
 
-  const todoId = normalizeTodoId(todo.id);
+  const todoId = normalizeId(todo.id);
   const isDropTarget = overTodoId === todoId && activeTodoId !== todoId;
   const categoryId = normalizeNullableId(todo.category_id);
-  const category = categories.find((item) => normalizeTodoId(item.id) === categoryId);
+  const category = categories.find((item) => normalizeId(item.id) === categoryId);
 
   return (
     <li
@@ -662,7 +662,7 @@ export default function TodoList(
   const [todos, setTodos] = React.useState(initialTodos);
   const [openDescriptions, setOpenDescriptions] = React.useState<{ [id: string]: boolean }>({});
   const todoById = React.useMemo(
-    () => new Map(todos.map((todo) => [normalizeTodoId(todo.id), todo])),
+    () => new Map(todos.map((todo) => [normalizeId(todo.id), todo])),
     [todos]
   );
 
